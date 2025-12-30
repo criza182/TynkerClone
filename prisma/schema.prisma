@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  avatar    String?
+  progress  UserProgress[]
+  createdAt DateTime @default(now())
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  thumbnail   String?
+  levels      Level[]
+}
+
+model Level {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id])
+  levelNumber Int
+  title       String
+  description String
+  puzzleData  String   // JSON containing grid layout, start position, etc.
+  progress    UserProgress[]
+}
+
+model UserProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  levelId   String
+  level     Level    @relation(fields: [levelId], references: [id])
+  completed Boolean  @default(false)
+  stars     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, levelId])
+}
